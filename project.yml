@@ -1,0 +1,78 @@
+name: SparkExamApple
+options:
+  bundleIdPrefix: com.sparkexam
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "17.0"
+  defaultConfig: Release
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.4.0"
+    CURRENT_PROJECT_VERSION: "10"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+targets:
+  SparkExamMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Sources/SparkExamApp
+      - path: Sources/SparkExamCore
+      - path: Resources
+        buildPhase: resources
+        excludes:
+          - "Assets.xcassets"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sparkexam.apple.mac
+        PRODUCT_NAME: "SparkExamApple"
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        COMBINE_HIDPI_IMAGES: "YES"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: "薪火备考"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.education"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "SparkExam Apple Native"
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: "YES"
+        CODE_SIGN_IDENTITY: "-"
+  SparkExamIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources/SparkExamApp
+      - path: Sources/SparkExamCore
+      - path: Resources
+        buildPhase: resources
+        excludes:
+          - "AppIcon.icns"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sparkexam.apple.ios
+        PRODUCT_NAME: "SparkExamIOS"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: "薪火备考"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.education"
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "用于导入试卷或错题扫描件进行原生 OCR 与实况文本识别"
+        INFOPLIST_KEY_NSCameraUsageDescription: "用于拍摄试卷或手写笔记进行识别"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+schemes:
+  SparkExamMac:
+    build:
+      targets:
+        SparkExamMac: all
+  SparkExamIOS:
+    build:
+      targets:
+        SparkExamIOS: all

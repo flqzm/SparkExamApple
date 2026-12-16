@@ -1,0 +1,70 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    name: Build SparkExamIOS (Unsigned IPA)
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Xcode & SDK environment
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build SparkExamIOS (Release, Unsigned)
+        run: |
+          xcodebuild \
+            -project SparkExamApple.xcodeproj \
+            -scheme SparkExamIOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build_ios \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned .ipa
+        run: |
+          APP_PATH="build_ios/Build/Products/Release-iphoneos/SparkExamIOS.app"
+          test -d "$APP_PATH"
+          rm -rf ipa_staging SparkExamIOS-unsigned.ipa
+          mkdir -p ipa_staging/Payload
+          cp -R "$APP_PATH" ipa_staging/Payload/
+          (cd ipa_staging && zip -qry ../SparkExamIOS-unsigned.ipa Payload)
+          ls -lh SparkExamIOS-unsigned.ipa
+          unzip -l SparkExamIOS-unsigned.ipa | head -n 40
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SparkExamIOS-unsigned-ipa
+          path: SparkExamIOS-unsigned.ipa
+          retention-days: 30
+
+      - name: Publish to GitHub Release (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes || true
+          gh release create ios-latest SparkExamIOS-unsigned.ipa \
+            --title "薪火备考 iOS 未签名自签安装包 (ios-latest)" \
+            --notes "使用 Sideloadly / AltStore / SideStore / 轻松签导入 SparkExamIOS-unsigned.ipa 即可自签安装。兼容 iOS 17.0 ~ iOS 26.x。"
