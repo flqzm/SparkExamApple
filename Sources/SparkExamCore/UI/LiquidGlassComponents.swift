@@ -84,6 +84,7 @@ public struct SparkGlassActionButton: View {
     }
 
     public var body: some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, macOS 26.0, *), isGlassEnabled {
             Button(action: action) {
                 Label(title, systemImage: systemImage)
@@ -97,15 +98,22 @@ public struct SparkGlassActionButton: View {
                 in: .capsule
             )
         } else {
-            Button(action: action) {
-                Label(title, systemImage: systemImage)
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background((tint ?? Color.accentColor).opacity(0.14), in: Capsule())
-            }
-            .buttonStyle(.plain)
+            fallbackButton
         }
+        #else
+        fallbackButton
+        #endif
+    }
+
+    private var fallbackButton: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background((tint ?? Color.accentColor).opacity(0.14), in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -167,6 +175,7 @@ public struct SparkLiquidTabBar: View {
     #if os(iOS)
     @ViewBuilder
     private var iosTabBar: some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *), isGlassEnabled {
             GlassEffectContainer(spacing: 10) {
                 HStack(spacing: 8) {
@@ -210,45 +219,53 @@ public struct SparkLiquidTabBar: View {
                 .padding(.horizontal, 12)
             }
         } else {
-            HStack(spacing: 8) {
-                HStack(spacing: 4) {
-                    ForEach(SparkRootTab.allCases) { tab in
-                        let selected = selection == tab
-                        Button {
-                            selection = tab
-                        } label: {
-                            VStack(spacing: 2) {
-                                Image(systemName: tab.systemImage)
-                                    .font(.system(size: 16, weight: .semibold))
-                                Text(tab.shortTitle)
-                                    .font(.caption2.weight(selected ? .bold : .medium))
-                            }
-                            .foregroundStyle(selected ? .white : .primary)
-                            .frame(minWidth: 52, minHeight: 40)
-                            .background(selected ? accentColor : Color.clear, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
-                .background(.regularMaterial, in: Capsule())
-
-                Button(action: onOpenSettings) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 44, height: 44)
-                        .background(.regularMaterial, in: Circle())
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 12)
+            iosFallbackTabBar
         }
+        #else
+        iosFallbackTabBar
+        #endif
+    }
+
+    private var iosFallbackTabBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 4) {
+                ForEach(SparkRootTab.allCases) { tab in
+                    let selected = selection == tab
+                    Button {
+                        selection = tab
+                    } label: {
+                        VStack(spacing: 2) {
+                            Image(systemName: tab.systemImage)
+                                .font(.system(size: 16, weight: .semibold))
+                            Text(tab.shortTitle)
+                                .font(.caption2.weight(selected ? .bold : .medium))
+                        }
+                        .foregroundStyle(selected ? .white : .primary)
+                        .frame(minWidth: 52, minHeight: 40)
+                        .background(selected ? accentColor : Color.clear, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(.regularMaterial, in: Capsule())
+
+            Button(action: onOpenSettings) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 17, weight: .semibold))
+                    .frame(width: 44, height: 44)
+                    .background(.regularMaterial, in: Circle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
     }
     #endif
 
     @ViewBuilder
     private var macTabBar: some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *), isGlassEnabled {
             GlassEffectContainer(spacing: 14) {
                 HStack(spacing: 10) {
@@ -288,35 +305,42 @@ public struct SparkLiquidTabBar: View {
                 }
             }
         } else {
-            HStack(spacing: 10) {
-                HStack(spacing: 6) {
-                    ForEach(SparkRootTab.allCases) { tab in
-                        let selected = selection == tab
-                        Button {
-                            selection = tab
-                        } label: {
-                            Label(tab.rawValue, systemImage: tab.systemImage)
-                                .font(.subheadline.weight(selected ? .semibold : .medium))
-                                .foregroundStyle(selected ? .white : .primary)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .background(selected ? accentColor : Color.clear, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(5)
-                .background(.regularMaterial, in: Capsule())
+            macFallbackTabBar
+        }
+        #else
+        macFallbackTabBar
+        #endif
+    }
 
-                Button(action: onOpenSettings) {
-                    Label("控制中心", systemImage: "slider.horizontal.3")
-                        .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .background(.regularMaterial, in: Capsule())
+    private var macFallbackTabBar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                ForEach(SparkRootTab.allCases) { tab in
+                    let selected = selection == tab
+                    Button {
+                        selection = tab
+                    } label: {
+                        Label(tab.rawValue, systemImage: tab.systemImage)
+                            .font(.subheadline.weight(selected ? .semibold : .medium))
+                            .foregroundStyle(selected ? .white : .primary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(selected ? accentColor : Color.clear, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(5)
+            .background(.regularMaterial, in: Capsule())
+
+            Button(action: onOpenSettings) {
+                Label("控制中心", systemImage: "slider.horizontal.3")
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(.regularMaterial, in: Capsule())
+            }
+            .buttonStyle(.plain)
         }
     }
 }
