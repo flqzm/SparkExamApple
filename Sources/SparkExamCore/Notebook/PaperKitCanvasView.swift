@@ -145,6 +145,12 @@ public final class PaperKitHostViewController: NSViewController, @preconcurrency
     public func paperMarkupViewControllerDidChangeMarkup(_ paperMarkupViewController: PaperMarkupViewController) {
         bridge.hasUnsavedChanges = true
     }
+
+    public func paperMarkupViewControllerDidChangeSelection(_ paperMarkupViewController: PaperMarkupViewController) {}
+
+    public func paperMarkupViewControllerDidBeginDrawing(_ paperMarkupViewController: PaperMarkupViewController) {}
+
+    public func paperMarkupViewControllerDidChangeContentVisibleFrame(_ paperMarkupViewController: PaperMarkupViewController) {}
 }
 
 public struct PaperKitCanvasView: NSViewControllerRepresentable {
@@ -272,7 +278,7 @@ public final class PaperKitCanvasBridge {
 
 #if canImport(PaperKit)
 @available(iOS 26.0, *)
-public final class IOSPaperKitHostViewController: UIViewController, @preconcurrency PaperMarkupViewController.Delegate {
+public final class IOSPaperKitHostViewController: UIViewController, PaperMarkupViewController.Delegate {
     public let bridge: PaperKitCanvasBridge
     private var paperVC: PaperMarkupViewController!
 
@@ -315,6 +321,12 @@ public final class IOSPaperKitHostViewController: UIViewController, @preconcurre
     public func paperMarkupViewControllerDidChangeMarkup(_ paperMarkupViewController: PaperMarkupViewController) {
         bridge.hasUnsavedChanges = true
     }
+
+    public func paperMarkupViewControllerDidChangeSelection(_ paperMarkupViewController: PaperMarkupViewController) {}
+
+    public func paperMarkupViewControllerDidBeginDrawing(_ paperMarkupViewController: PaperMarkupViewController) {}
+
+    public func paperMarkupViewControllerDidChangeContentVisibleFrame(_ paperMarkupViewController: PaperMarkupViewController) {}
 }
 
 @available(iOS 26.0, *)
@@ -349,12 +361,10 @@ private struct PencilKitFallbackCanvasView: UIViewRepresentable {
         }
         bridge.fallbackCanvasView = canvas
         DispatchQueue.main.async {
-            if let window = canvas.window {
-                let picker = PKToolPicker.shared(for: window)
-                picker?.setVisible(isEditable, forFirstResponder: canvas)
-                picker?.addObserver(canvas)
-                if isEditable { canvas.becomeFirstResponder() }
-            }
+            let picker = context.coordinator.toolPicker
+            picker.setVisible(isEditable, forFirstResponder: canvas)
+            picker.addObserver(canvas)
+            if isEditable { canvas.becomeFirstResponder() }
         }
         return canvas
     }
@@ -365,6 +375,7 @@ private struct PencilKitFallbackCanvasView: UIViewRepresentable {
 
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         let bridge: PaperKitCanvasBridge
+        let toolPicker = PKToolPicker()
         init(bridge: PaperKitCanvasBridge) { self.bridge = bridge }
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             bridge.hasUnsavedChanges = true

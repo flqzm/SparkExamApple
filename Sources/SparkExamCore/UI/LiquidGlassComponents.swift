@@ -266,7 +266,7 @@ public struct SparkLiquidTabBar: View {
     @ViewBuilder
     private var macTabBar: some View {
         #if compiler(>=6.2)
-        if #available(macOS 26.0, *), isGlassEnabled {
+        if #available(iOS 26.0, macOS 26.0, *), isGlassEnabled {
             GlassEffectContainer(spacing: 14) {
                 HStack(spacing: 10) {
                     HStack(spacing: 6) {
