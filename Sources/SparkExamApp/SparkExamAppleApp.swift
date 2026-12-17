@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(SparkExamCore)
 import SparkExamCore
+#endif
 
 @main
 struct SparkExamAppleApp: App {
